@@ -1,32 +1,25 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 
 /**
  * Bonus — Candidate management via REST API
  *
- * OrangeHRM uses cookie-based session authentication. The cleanest way to
- * obtain a valid session in Playwright is to log in via the real browser,
- * then use `page.request` which automatically shares the page's auth cookies.
+ * The `authenticatedPage` fixture handles login, so the test body focuses
+ * purely on the API interactions. `page.request` shares the browser's
+ * authenticated session cookies — no manual token management needed.
  *
  * Steps:
- *  1  Login via browser to obtain authenticated session cookies
+ *  1  Login via browser (fixture)
  *  2  POST /api/v2/recruitment/candidates  — add a new candidate
- *  3  Verify the candidate was created (HTTP 200/201 + id in body)
+ *  3  Verify 200/201 + candidate id in response body
  *  4  DELETE /api/v2/recruitment/candidates — delete the candidate
- *  5  Verify deletion (HTTP 200/204)
+ *  5  Verify 200/204
  */
 test.describe('Recruitment Candidates — API', () => {
-  test('should add a candidate via API and then delete it', async ({ page }) => {
-    // ── Step 1: Authenticate via browser ────────────────────────────────────
-    await page.goto('/web/index.php/auth/login');
-    await page.getByPlaceholder('Username').fill('Admin');
-    await page.getByPlaceholder('Password').fill('admin123');
-    await page.getByRole('button', { name: 'Login' }).click();
-    await page.waitForURL('**/dashboard/index', { timeout: 30_000 });
-
-    // ── Step 2: Add a candidate via REST API ─────────────────────────────────
-    // page.request shares the browser's authenticated session cookies,
-    // so no manual token management is needed.
-    const addResponse = await page.request.post(
+  test('should add a candidate via API and then delete it', async ({
+    authenticatedPage,
+  }) => {
+    // ── Step 2: Add candidate ─────────────────────────────────────────────────
+    const addResponse = await authenticatedPage.request.post(
       '/web/index.php/api/v2/recruitment/candidates',
       {
         data: {
@@ -51,12 +44,10 @@ test.describe('Recruitment Candidates — API', () => {
     expect(candidateId, 'Response body should include the new candidate id').toBeTruthy();
     console.log(`Created candidate id: ${candidateId}`);
 
-    // ── Step 4-5: Delete the candidate via REST API ───────────────────────────
-    const deleteResponse = await page.request.delete(
+    // ── Steps 4-5: Delete candidate ───────────────────────────────────────────
+    const deleteResponse = await authenticatedPage.request.delete(
       '/web/index.php/api/v2/recruitment/candidates',
-      {
-        data: { ids: [candidateId] },
-      }
+      { data: { ids: [candidateId] } }
     );
 
     expect(

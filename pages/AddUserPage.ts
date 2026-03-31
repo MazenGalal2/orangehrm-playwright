@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import { Page, Locator, expect } from '@playwright/test';
 
 export interface NewUserData {
   userRole: 'Admin' | 'ESS';
@@ -65,8 +65,10 @@ export class AddUserPage {
 
     await realOption.click();
 
-    // Small delay to let Vue commit the selection before moving to next field
-    await this.page.waitForTimeout(400);
+    // Wait for Vue to update the input value from the search text to the
+    // selected employee name — deterministic alternative to waitForTimeout.
+    // `input` is already declared above — reuse it here.
+    await expect(input).not.toHaveValue(value, { timeout: 5_000 });
   }
 
   /** Fill in all required fields and submit the form. */
