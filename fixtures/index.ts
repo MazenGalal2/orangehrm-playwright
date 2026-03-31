@@ -6,18 +6,8 @@ import { AddUserPage }    from '../pages/AddUserPage';
 import { CREDENTIALS }    from '../data/testData';
 import type { Page }      from '@playwright/test';
 
-/**
- * Custom fixture types exposed to tests.
- *
- * Dependency chain:
- *   page (Playwright built-in)
- *     └─ authenticatedPage  ← handles login once
- *           ├─ adminPage    ← navigates to Admin > Users + wraps AdminPage POM
- *           └─ addUserPage  ← wraps AddUserPage POM (no extra navigation)
- *
- * Because all three fixtures use the same underlying `page` instance,
- * login happens exactly once per test — no duplication.
- */
+// Dependency chain: page → authenticatedPage (login once) → adminPage / addUserPage
+// All fixtures share the same `page` instance so login happens exactly once per test.
 type AppFixtures = {
   authenticatedPage: Page;
   adminPage: AdminPage;
@@ -25,7 +15,6 @@ type AppFixtures = {
 };
 
 export const test = base.extend<AppFixtures>({
-  /** Logs in and returns the authenticated page. */
   authenticatedPage: async ({ page }, use) => {
     const loginPage = new LoginPage(page);
     await loginPage.navigate();
@@ -33,20 +22,13 @@ export const test = base.extend<AppFixtures>({
     await use(page);
   },
 
-  /**
-   * Navigates to Admin > User Management after login and provides
-   * the AdminPage POM ready for interaction.
-   */
   adminPage: async ({ authenticatedPage }, use) => {
     const navPage = new NavigationPage(authenticatedPage);
     await navPage.goToAdmin();
     await use(new AdminPage(authenticatedPage));
   },
 
-  /**
-   * Provides the AddUserPage POM. Navigation to the Add form happens
-   * mid-test (via adminPage.clickAdd()), so no extra setup is needed here.
-   */
+  // Navigation to the Add form happens mid-test via adminPage.clickAdd()
   addUserPage: async ({ authenticatedPage }, use) => {
     await use(new AddUserPage(authenticatedPage));
   },

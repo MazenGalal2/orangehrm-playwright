@@ -1,8 +1,5 @@
 import { Page, Locator } from '@playwright/test';
 
-/**
- * LoginPage — handles login flow for OrangeHRM.
- */
 export class LoginPage {
   private readonly usernameInput: Locator;
   private readonly passwordInput: Locator;

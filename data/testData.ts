@@ -1,14 +1,8 @@
-/**
- * Centralised test data.
- * Usernames are randomised to avoid collisions on the shared demo environment.
- */
-
 export const CREDENTIALS = {
   username: 'Admin',
   password: 'admin123',
 } as const;
 
-/** Generate a unique username for each test run */
 export function generateUsername(): string {
   const suffix = Date.now().toString().slice(-6);
   return `playwright_user_${suffix}`;

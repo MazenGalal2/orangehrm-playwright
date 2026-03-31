@@ -1,8 +1,5 @@
 import { Page, Locator } from '@playwright/test';
 
-/**
- * NavigationPage — handles the left sidebar navigation menu.
- */
 export class NavigationPage {
   private readonly adminMenuItem: Locator;
 
